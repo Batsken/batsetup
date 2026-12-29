@@ -175,8 +175,8 @@ A replacement for `ls`, with colors and icons.
 |---|---|
 | `ls` | names only |
 | `ll` | details with owner and group, with hidden files, directories first |
-| `lld` | as `ll`, only directories |
-| `llf` | as `ll`, only files |
+| `lld` | as `ll`, only directories and links to them |
+| `llf` | as `ll`, only files and links to them |
 | `llg` | as `ll`, with the git status of each file, without the `.git` directory |
 | `llgd` | as `llg`, only directories |
 | `llgf` | as `llg`, only files |

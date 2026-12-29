@@ -90,12 +90,12 @@ fi
 
 # Aliases
 alias ls="eza"
-alias ll="eza -lAhg --group-directories-first --color-scale --icons=$eza_icons"
-alias lld="eza -lAhg --group-directories-first --color-scale --icons=$eza_icons -D"
-alias llf="eza -lAhg --group-directories-first --color-scale --icons=$eza_icons -f"
-alias llg="eza -lAhg --group-directories-first --color-scale --icons=$eza_icons --git -I .git"
-alias llgd="eza -lAhg --group-directories-first --color-scale --icons=$eza_icons -D --git -I .git"
-alias llgf="eza -lAhg --group-directories-first --color-scale --icons=$eza_icons -f --git"
+alias ll="eza -lAhg --group-directories-first --show-symlinks --color-scale --icons=$eza_icons"
+alias lld="ll -D"
+alias llf="ll -f"
+alias llg="ll --git -I .git"
+alias llgd="lld --git -I .git"
+alias llgf="llf --git"
 unset eza_icons console_tty
 alias bat="batcat"             # the name of the command on Debian and Ubuntu
 alias grep="grep --color=auto"
