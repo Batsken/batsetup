@@ -103,7 +103,9 @@ Run `exec zsh` to load a changed `.zshrc`.
 |---|---|
 | `Tab`, `Shift-Tab` | complete, and move through the menu |
 | `Up`, `Down` | search the history for commands starting with what is typed |
-| `Ctrl-R` | search anywhere in the history |
+| `Ctrl-R` | search the history with [fzf](#fzf) |
+| `Ctrl-T` | insert a file name, chosen with fzf |
+| `Alt-C` | go to a directory below this one, chosen with fzf |
 | `Ctrl-Left`, `Ctrl-Right` | move one word |
 | `Ctrl-Delete` | delete the next word |
 | `Ctrl-X Ctrl-E` | edit the command in `$EDITOR` |
@@ -218,8 +220,10 @@ less "$(fzf)"           # open the chosen file
 gco "$(git branch --format='%(refname:short)' | fzf)"   # switch branch
 ```
 
-Files come from ripgrep: hidden files are included, files in `.gitignore` are not. The
-fzf key bindings are not loaded, so `Ctrl-R` is the normal zsh history search.
+Files come from ripgrep: hidden files are included, files in `.gitignore` are not.
+
+In the shell, fzf also opens with `Ctrl-R`, `Ctrl-T` and `Alt-C`, see [zsh](#zsh). `Ctrl-R` puts the
+chosen command on the prompt, `Enter` then runs it.
 
 ## ripgrep
 Searches in files, the command is `rg`. It skips hidden files and files in `.gitignore`.
