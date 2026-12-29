@@ -1,0 +1,43 @@
+# Shared by all computers. Your name, email and settings for one computer go in
+# ~/.gitconfig, which wins.
+
+[alias]
+    st = status
+    ci = commit
+    co = checkout
+    lg = log --color --graph --pretty=format:'%C(bold red)%h%Creset %C(auto)%d%Creset %C(magenta bold)%an %C(dim yellow)(%cr)%Creset\n%s' --abbrev-commit
+    llg = log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an%C(reset)%C(bold yellow)%d%C(reset)' --all
+    df = difftool
+
+[pull]
+    rebase = true
+
+[push]
+	recurseSubmodules = check
+
+[commit]
+	gpgSign = false
+
+[gc]
+    autoDetach = false
+
+[gui]
+	pruneduringfetch = true
+
+[difftool]
+    prompt = true
+
+[diff]
+    tool = nvimdiff
+
+[difftool "nvimdiff"]
+    cmd = "nvim -d \"$LOCAL\" \"$REMOTE\""
+
+
+[credential "https://github.com"]
+	helper =
+	helper = !/usr/bin/gh auth git-credential
+
+[credential "https://gist.github.com"]
+	helper =
+	helper = !/usr/bin/gh auth git-credential

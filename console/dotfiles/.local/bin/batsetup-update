@@ -1,0 +1,119 @@
+#!/bin/bash
+#
+# Update batsetup to the newest version tag (v1.2.3) on master.
+#
+# Usage: batsetup-update            check now, and ask to update
+#
+# Used by .zshrc:
+#        batsetup-update --prompt   ask to update if the last check found a new version, and
+#                                   start the next check. Succeeds only after an update.
+#        batsetup-update --check    check, at most once a day
+
+state="${XDG_STATE_HOME:-$HOME/.local/state}/batsetup"
+
+self="$(readlink -f "${BASH_SOURCE[0]}")"
+repo="$(git -C "$(dirname "$self")" rev-parse --show-toplevel)" || exit 1
+remote="$(git -C "$repo" config branch.master.remote || echo origin)"
+
+# Was this file changed in the last 24 hours?
+recent() {
+    [[ -n $(find "$1" -mmin -1440 2>/dev/null) ]]
+}
+
+fetch() {
+    git -C "$repo" fetch --quiet --tags "$remote" 9>&-
+}
+
+# Versions on master that are not in the current commit, oldest first
+new_versions() {
+    git -C "$repo" tag --merged "refs/remotes/$remote/master" --no-merged HEAD |
+        grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V
+}
+
+# Print why this repo can not be updated to version $1, nothing if it can
+blocked() {
+    local branch changes
+    branch="$(git -C "$repo" branch --show-current)"
+    changes="$(git -C "$repo" status --porcelain --untracked-files=no)"
+    if [[ $branch != master ]]; then
+        echo "${branch:-no branch} is checked out instead of master"
+    elif [[ -n $changes ]]; then
+        printf 'there are uncommitted changes:\n%s\n' "$changes"
+    elif ! git -C "$repo" merge-base --is-ancestor HEAD "$1"; then
+        echo "master has commits that are not in $1"
+    fi
+}
+
+# Ask to update to the newest version, and do it
+offer() {
+    local versions version latest reason answer old
+    mapfile -t versions < <(new_versions)
+    (( ${#versions[@]} )) || return 1
+    latest="${versions[-1]}"
+
+    reason="$(blocked "$latest")"
+    if [[ -n $reason ]]; then
+        echo "batsetup $latest is available, but $repo is not updated: $reason"
+        return 1
+    fi
+
+    echo "New in batsetup:"
+    for version in "${versions[@]}"; do
+        git -C "$repo" tag -n99 --list "$version"
+    done
+    trap 'echo; exit 1' INT     # ctrl-c is a no, and must not stop .zshrc
+    read -r -p "batsetup $latest is available, update now? [y/N] " answer
+    trap - INT
+    [[ $answer == [yY]* ]] || return 1
+
+    old="$(git -C "$repo" rev-parse HEAD)"
+    git -C "$repo" merge --quiet --ff-only "$latest" || return 1
+    if git -C "$repo" diff --quiet "$old" HEAD -- console/setup.sh; then
+        bash "$repo/console/link.sh"
+    else
+        bash "$repo/bootstrap.sh" console
+    fi || { echo "The files are updated, but the setup failed. Run $repo/bootstrap.sh again." >&2; return 1; }
+    echo "batsetup is updated to $latest"
+}
+
+# Only one at a time, for when several terminals open together
+lock() {
+    mkdir -p "$state" && exec 9>"$state/lock" && flock --nonblock 9
+}
+
+case ${1-} in
+    --check)
+        ! recent "$state/checked" && lock || exit 0
+        # Never ask for a password or passphrase, also not in a window
+        export GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=false GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=5"
+        if fetch; then
+            touch "$state/checked"
+        else
+            touch -d '-23 hours' "$state/checked"   # offline: try again in an hour
+        fi
+        ;;
+    --prompt)
+        [[ -e /.dockerenv || -e /run/.containerenv ]] && exit 1     # not in containers
+        updated=1
+        if ! recent "$state/asked" && [[ -n $(new_versions) ]] && lock; then
+            touch "$state/asked"
+            offer 9>&-
+            updated=$?
+            exec 9>&-
+        fi
+        recent "$state/checked" || setsid --fork "$self" --check </dev/null &>/dev/null
+        exit $updated
+        ;;
+    '')
+        fetch || exit 1
+        if [[ -z $(new_versions) ]]; then
+            echo "batsetup is up to date: $(git -C "$repo" describe --tags --always)"
+            exit 0
+        fi
+        offer && echo "Run exec zsh to load it"
+        ;;
+    *)
+        echo "Usage: batsetup-update" >&2
+        exit 2
+        ;;
+esac

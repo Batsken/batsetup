@@ -1,0 +1,158 @@
+"$schema" = 'https://starship.rs'
+
+palette = "nord"
+
+format = """
+[](frost3)\
+$os\
+[](bg:polar0 fg:prev_bg)[](bg:frost1 fg:polar0)\
+$directory\
+$git_branch\
+$git_status\
+$git_state\
+$docker_context\
+$kubernetes\
+[ ](fg:prev_bg)\
+$line_break$character"""
+
+# shown on the right side
+right_format = """
+$cmd_duration\
+[](bg:prev_bg fg:frost3)[ ](bg:frost3)\
+${env_var.SSH_CONNECTION}\
+$username\
+$hostname\
+[](bg:prev_bg fg:polar0)[](bg:polar0 fg:frost1)\
+$time\
+$battery\
+[](fg:prev_bg)"""
+
+# segments are split by a dark (polar0) chevron: one arrow into polar0, one out of it
+[palettes.nord]
+polar0 = "#2e3440"
+polar1 = "#3b4252"
+polar2 = "#434c5e"
+polar3 = "#4c566a"
+snow0  = "#d8dee9"
+snow2  = "#eceff4"
+frost0 = "#8fbcbb"
+frost1 = "#88c0d0"
+frost2 = "#81a1c1"
+frost3 = "#5e81ac"
+aurora_red    = "#bf616a"
+aurora_orange = "#d08770"
+aurora_yellow = "#ebcb8b"
+aurora_green  = "#a3be8c"
+aurora_purple = "#b48ead"
+
+[os]
+disabled = false
+style = "bg:frost3 fg:polar0"
+
+[os.symbols]
+Macos = " "
+Linux = " "
+Ubuntu = " "
+Debian = " "
+Arch = " "
+
+# only set in ssh sessions: switches the background to red, which username and
+# hostname pick up through prev_bg
+[env_var.SSH_CONNECTION]
+format = "[](bg:prev_bg fg:aurora_red)[ ](bg:aurora_red)"
+
+[username]
+show_always = true
+style_user = "bg:prev_bg fg:polar0 bold"
+style_root = "bg:aurora_red fg:polar0 bold"
+format = '[$user]($style)'
+
+[hostname]
+ssh_only = false
+trim_at = "."
+style = "bg:prev_bg fg:polar0 bold"
+format = '[@$hostname   ]($style)'
+
+[directory]
+style = "bg:frost1 fg:polar0 bold"
+format = "[ $path ]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+
+[git_branch]
+symbol = ""
+style = "bg:polar2 fg:aurora_green bold"
+format = '[](bg:polar0 fg:prev_bg)[](bg:polar2 fg:polar0)[ $symbol $branch ]($style)'
+
+[git_status]
+style = "bg:aurora_yellow fg:polar0"
+stashed = "${count}S "
+staged = "${count}+ "
+modified = "${count}* "
+renamed = "${count}» "
+untracked = "${count}? "
+deleted = "${count}- "
+conflicted = "${count}! "
+ahead = "${count}⇡ "
+behind = "${count}⇣ "
+diverged = "⇕⇡${ahead_count}⇣${behind_count} "
+format = '([](bg:polar0 fg:prev_bg)[](bg:aurora_yellow fg:polar0)[ $stashed$staged$modified$renamed$untracked$deleted$conflicted$ahead_behind]($style))'
+
+[git_state]
+style = "bg:aurora_purple fg:polar0"
+rebase = "rebasing"
+merge = "merging"
+revert = "reverting"
+cherry_pick = "cherry picking"
+bisect = "bisecting"
+am = "am'ing"
+am_or_rebase = "am/rebase"
+format = '[](bg:polar0 fg:prev_bg)[](bg:aurora_purple fg:polar0)[ $state(\($progress_current/$progress_total\)) ]($style)'
+
+[docker_context]
+symbol = ""
+style = "bg:polar1 fg:frost1"
+format = '[](bg:polar0 fg:prev_bg)[](bg:polar1 fg:polar0)[ $symbol $context ]($style)'
+
+[kubernetes]
+disabled = false
+symbol = "  "
+style = "bg:polar1 fg:frost2"
+format = '[](bg:polar0 fg:prev_bg)[](bg:polar1 fg:polar0)[ $symbol $context( \($namespace\)) ]($style)'
+
+[cmd_duration]
+min_time = 2000
+style = "bg:polar1 fg:aurora_orange"
+format = '[](fg:polar1)[ $duration   ]($style)[](bg:polar1 fg:polar0)[](bg:frost3 fg:polar0 inverted)'
+
+[time]
+disabled = false
+time_format = "%H:%M:%S"
+style = "bg:frost1 fg:polar0 bold"
+format = '[ $time   ]($style)'
+
+[battery]
+full_symbol = "󰁹"
+charging_symbol = "󰂄"
+discharging_symbol = "󰁹"
+unknown_symbol = "󰚥" # plugged in but not charging
+empty_symbol = "󰂎"
+format = '[[](bg:prev_bg fg:polar0)[]($style fg:polar0 inverted) $percentage $symbol ]($style)'
+[[battery.display]]
+threshold = 25
+style = "bg:aurora_red fg:polar0 bold"
+discharging_symbol = "󰂎"
+
+[[battery.display]]
+threshold = 75
+style = "bg:aurora_yellow fg:polar0 bold"
+discharging_symbol = "󰁾"
+
+[[battery.display]]
+threshold = 100
+style = "bg:aurora_green fg:polar0 bold"
+
+[character]
+success_symbol = "[❯](bold aurora_green)"
+error_symbol = "[❯](bold aurora_red)"
+vimcmd_symbol = "[❮](bold frost1)"
